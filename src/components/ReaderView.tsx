@@ -7,7 +7,6 @@ import {
   ChevronRight,
   Eye,
   List,
-  LocateFixed,
   Minus,
   Moon,
   Pause,
@@ -826,22 +825,6 @@ export function ReaderView({
       }
       return next;
     });
-  }
-
-  function handleFollowToggle() {
-    if (isFollowingActive) {
-      cancelSmoothScroll();
-      setIsFollowingActive(false);
-      return;
-    }
-    setIsFollowingActive(true);
-    lastUserScrollAtRef.current = 0;
-    if (isPaged) {
-      const target = findPageIndexForGroup(pages, safeIndex);
-      flipToPage(target, false);
-    } else {
-      scrollToActiveGroup(true);
-    }
   }
 
   function handleLayoutSwitch(nextLayout: 'scroll' | 'paged') {
@@ -1953,7 +1936,7 @@ export function ReaderView({
       <div className="pointer-events-none fixed right-0 bottom-[calc(54px+max(0.375rem,env(safe-area-inset-bottom)))] left-0 z-30 md:bottom-4 md:px-6">
         <section
           aria-label="Flow pacer and shadowing controls"
-          className="pointer-events-auto relative mx-auto max-w-[780px] rounded-2xl border shadow-lg backdrop-blur-md"
+          className="pointer-events-auto relative mx-auto max-w-[960px] rounded-2xl border shadow-lg backdrop-blur-md"
           style={{
             backgroundColor: 'color-mix(in srgb, var(--fr-dock) 95%, transparent)',
             borderColor: 'var(--fr-border-strong)',
@@ -1988,19 +1971,30 @@ export function ReaderView({
                     Restart
                   </button>
 
-                  {hasSpeech && (
+                  {!isPaged && (
                     <button
                       type="button"
-                      onClick={toggleListen}
-                      className="flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border px-3 text-xs font-medium whitespace-nowrap"
-                      style={{
-                        borderColor: isSpeaking ? 'var(--fr-accent)' : 'var(--fr-border)',
-                        backgroundColor: isSpeaking ? 'var(--fr-accent-soft)' : 'var(--fr-surface)',
-                        color: isSpeaking ? 'var(--fr-stress)' : 'var(--fr-ink)',
+                      onClick={() => {
+                        const next = !smoothScrollEnabled;
+                        if (!next) cancelSmoothScroll();
+                        onUpdateSettings({ smoothScroll: next });
                       }}
+                      className="flex min-h-[34px] cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium whitespace-nowrap md:hidden"
+                      style={{
+                        borderColor: smoothScrollEnabled ? 'var(--fr-accent)' : 'var(--fr-border)',
+                        backgroundColor: smoothScrollEnabled ? 'var(--fr-accent-soft)' : 'var(--fr-surface)',
+                        color: smoothScrollEnabled ? 'var(--fr-stress)' : 'var(--fr-muted)',
+                      }}
+                      aria-pressed={smoothScrollEnabled}
                     >
-                      {isSpeaking ? <Square className="h-3 w-3" /> : <Volume2 className="h-3.5 w-3.5" />}
-                      {isSpeaking ? 'Stop Listen' : 'Listen & Shadow'}
+                      <span
+                        className="h-1.5 w-1.5 rounded-full"
+                        style={{
+                          backgroundColor: smoothScrollEnabled ? 'var(--fr-accent)' : 'var(--fr-border-strong)',
+                        }}
+                        aria-hidden="true"
+                      />
+                      Smooth Scroll: {smoothScrollEnabled ? 'ON' : 'OFF'}
                     </button>
                   )}
                 </div>
@@ -2106,13 +2100,13 @@ export function ReaderView({
           )}
 
           {/* Main Pacer Row */}
-          <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 sm:flex-nowrap sm:gap-3 sm:px-3.5">
-            {/* Left: Terracotta Play/Pause + WPM (- / +) */}
-            <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 sm:gap-2.5 sm:px-3.5">
+            {/* Primary Controls: Pace, Listen / Shadow, Speaker */}
+            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={togglePacer}
-                className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold shadow-sm transition-colors whitespace-nowrap shrink-0"
+                className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-3 text-xs font-semibold shadow-sm transition-colors whitespace-nowrap shrink-0 sm:px-3.5"
                 style={{
                   backgroundColor: 'var(--fr-accent)',
                   color: 'var(--fr-accent-ink)',
@@ -2125,11 +2119,91 @@ export function ReaderView({
                 ) : (
                   <Play className="h-3.5 w-3.5" fill="currentColor" aria-hidden="true" />
                 )}
-                <span>{isPacing ? 'Pause' : 'Play'}</span>
+                <span>{isPacing ? 'Pause' : 'Pace'}</span>
               </button>
 
+              {hasSpeech && (
+                <button
+                  type="button"
+                  onClick={toggleListen}
+                  className="flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold transition-colors whitespace-nowrap shrink-0 sm:px-3"
+                  style={{
+                    backgroundColor: isSpeaking ? 'var(--fr-accent)' : 'var(--fr-surface)',
+                    borderColor: isSpeaking ? 'var(--fr-accent)' : 'var(--fr-border-strong)',
+                    color: isSpeaking ? 'var(--fr-accent-ink)' : 'var(--fr-ink)',
+                  }}
+                  aria-pressed={isSpeaking}
+                  aria-label={isSpeaking ? 'Stop listening and shadowing' : 'Listen and shadow'}
+                  title={isSpeaking ? 'Stop Listen / Shadow' : 'Listen / Shadow'}
+                >
+                  {isSpeaking ? (
+                    <Square className="h-3 w-3" fill="currentColor" aria-hidden="true" />
+                  ) : (
+                    <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  )}
+                  <span className="sm:hidden">{isSpeaking ? 'Stop' : 'Listen'}</span>
+                  <span className="hidden sm:inline">
+                    {isSpeaking ? 'Stop Listen' : 'Listen / Shadow'}
+                  </span>
+                </button>
+              )}
+            </div>
+
+            {/* Right-aligned Utility Icons on Mobile / Trailing Group on Desktop */}
+            <div className="flex items-center gap-1.5 sm:order-3 sm:gap-2 shrink-0">
+              {!isPaged && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !smoothScrollEnabled;
+                    if (!next) cancelSmoothScroll();
+                    onUpdateSettings({ smoothScroll: next });
+                  }}
+                  className="hidden h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap shrink-0 md:flex"
+                  style={{
+                    backgroundColor: smoothScrollEnabled ? 'var(--fr-accent-soft)' : 'var(--fr-surface)',
+                    borderColor: smoothScrollEnabled ? 'var(--fr-accent)' : 'var(--fr-border)',
+                    color: smoothScrollEnabled ? 'var(--fr-stress)' : 'var(--fr-muted)',
+                  }}
+                  aria-pressed={smoothScrollEnabled}
+                  aria-label="Toggle smooth scroll"
+                  title={smoothScrollEnabled ? 'Smooth Scroll: ON' : 'Smooth Scroll: OFF'}
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full"
+                    style={{
+                      backgroundColor: smoothScrollEnabled ? 'var(--fr-accent)' : 'var(--fr-border-strong)',
+                    }}
+                    aria-hidden="true"
+                  />
+                  <span className="hidden lg:inline">
+                    Smooth: {smoothScrollEnabled ? 'ON' : 'OFF'}
+                  </span>
+                  <span className="lg:hidden">Smooth</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={() => setShowAudioOptions((v) => !v)}
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border transition-colors shrink-0"
+                style={{
+                  borderColor: showAudioOptions ? 'var(--fr-accent)' : 'var(--fr-border)',
+                  backgroundColor: showAudioOptions ? 'var(--fr-accent-soft)' : 'var(--fr-surface)',
+                  color: showAudioOptions ? 'var(--fr-accent)' : 'var(--fr-ink-secondary)',
+                }}
+                aria-expanded={showAudioOptions}
+                aria-label="Audio, shadowing, and restart options"
+                title="Voice & pacing options"
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+
+            {/* WPM (- / +) & Progress Scrubber */}
+            <div className="flex w-full items-center gap-2 sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1">
               <div
-                className="flex items-center rounded-full border p-0.5"
+                className="flex items-center rounded-full border p-0.5 shrink-0"
                 style={{
                   backgroundColor: 'var(--fr-surface)',
                   borderColor: 'var(--fr-border)',
@@ -2138,34 +2212,34 @@ export function ReaderView({
                 <button
                   type="button"
                   onClick={() => stepWpm(-10)}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors"
+                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors"
                   style={{ color: 'var(--fr-ink-secondary)' }}
                   aria-label="Decrease reading speed by 10 WPM"
                   title="Slower (-10 WPM)"
                 >
-                  <Minus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Minus className="h-3 w-3" aria-hidden="true" />
                 </button>
                 <span
-                  className="font-mono-num min-w-[56px] text-center text-xs font-semibold whitespace-nowrap"
+                  className="font-mono-num min-w-[44px] text-center text-[11px] font-semibold whitespace-nowrap"
                   style={{ color: 'var(--fr-ink)' }}
                 >
-                  {settings.wpm} <span className="text-[10px] font-normal" style={{ color: 'var(--fr-muted)' }}>WPM</span>
+                  {settings.wpm}
+                  <span className="hidden text-[10px] font-normal xl:inline" style={{ color: 'var(--fr-muted)' }}>
+                    {' '}WPM
+                  </span>
                 </span>
                 <button
                   type="button"
                   onClick={() => stepWpm(10)}
-                  className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-full transition-colors"
+                  className="flex h-6 w-6 cursor-pointer items-center justify-center rounded-full transition-colors"
                   style={{ color: 'var(--fr-ink-secondary)' }}
                   aria-label="Increase reading speed by 10 WPM"
                   title="Faster (+10 WPM)"
                 >
-                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <Plus className="h-3 w-3" aria-hidden="true" />
                 </button>
               </div>
-            </div>
 
-            {/* Center: Progress scrubber slider + "% read · Xm left" */}
-            <div className="order-3 flex w-full items-center gap-2.5 sm:order-2 sm:w-auto sm:min-w-0 sm:flex-1">
               <label htmlFor="fr-progress-scrubber" className="sr-only">
                 Reading progress
               </label>
@@ -2183,86 +2257,20 @@ export function ReaderView({
                   setIsFollowingActive(true);
                   onActiveGroupChange(nextIdx);
                 }}
-                className="fr-range flex-1 min-w-[70px]"
+                className="fr-range flex-1 min-w-[56px]"
               />
+
               <span
                 className="font-mono-num shrink-0 text-[11px] font-medium whitespace-nowrap"
                 style={{ color: 'var(--fr-muted)' }}
                 aria-live="polite"
               >
-                <span style={{ color: 'var(--fr-ink)' }}>{progressPct}% read</span>
-                {' · '}
-                {minutesRemaining === 0 ? 'Done' : `${minutesRemaining}m left`}
+                <span style={{ color: 'var(--fr-ink)' }}>{progressPct}%</span>
+                <span className="hidden sm:inline">
+                  {' · '}
+                  {minutesRemaining === 0 ? 'Done' : `${minutesRemaining}m`}
+                </span>
               </span>
-            </div>
-
-            {/* Right: Smooth Scroll ON/OFF toggle pill + Follow / Audio options */}
-            <div className="order-2 flex items-center gap-1.5 sm:order-3 shrink-0">
-              {!isPaged && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    const next = !smoothScrollEnabled;
-                    if (!next) cancelSmoothScroll();
-                    onUpdateSettings({ smoothScroll: next });
-                  }}
-                  className="flex h-8 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11px] font-semibold transition-colors whitespace-nowrap"
-                  style={{
-                    backgroundColor: smoothScrollEnabled ? 'var(--fr-accent-soft)' : 'var(--fr-surface)',
-                    borderColor: smoothScrollEnabled ? 'var(--fr-accent)' : 'var(--fr-border)',
-                    color: smoothScrollEnabled ? 'var(--fr-stress)' : 'var(--fr-muted)',
-                  }}
-                  aria-pressed={smoothScrollEnabled}
-                  aria-label="Toggle smooth scroll"
-                >
-                  <span
-                    className="h-1.5 w-1.5 rounded-full"
-                    style={{
-                      backgroundColor: smoothScrollEnabled ? 'var(--fr-accent)' : 'var(--fr-border-strong)',
-                    }}
-                    aria-hidden="true"
-                  />
-                  <span className="hidden md:inline">
-                    Smooth Scroll: {smoothScrollEnabled ? 'ON' : 'OFF'}
-                  </span>
-                  <span className="md:hidden">
-                    {smoothScrollEnabled ? 'Smooth' : 'Manual'}
-                  </span>
-                </button>
-              )}
-
-              {(isPacing || isSpeaking) && !isFollowingActive && (
-                <button
-                  type="button"
-                  onClick={handleFollowToggle}
-                  className="flex h-8 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold whitespace-nowrap"
-                  style={{
-                    borderColor: 'var(--fr-accent)',
-                    backgroundColor: 'var(--fr-accent-soft)',
-                    color: 'var(--fr-stress)',
-                  }}
-                  aria-label="Resume auto-follow"
-                >
-                  <LocateFixed className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span className="hidden lg:inline">Follow</span>
-                </button>
-              )}
-
-              <button
-                type="button"
-                onClick={() => setShowAudioOptions((v) => !v)}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border transition-colors shrink-0"
-                style={{
-                  borderColor: showAudioOptions ? 'var(--fr-accent)' : 'var(--fr-border)',
-                  backgroundColor: showAudioOptions ? 'var(--fr-accent-soft)' : 'var(--fr-surface)',
-                  color: showAudioOptions ? 'var(--fr-accent)' : 'var(--fr-ink-secondary)',
-                }}
-                aria-expanded={showAudioOptions}
-                aria-label="Audio, shadowing, and restart options"
-                title="Voice & pacing options"
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-              </button>
             </div>
           </div>
         </section>
