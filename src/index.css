@@ -1,0 +1,272 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Semantic Theme Tokens: Light (default), Sepia (.sepia), Dark (.dark) */
+:root {
+  --fr-canvas: #faf7f2;
+  --fr-surface: #fdfcf9;
+  --fr-surface-alt: #f0ebe1;
+  --fr-dock: #f0ebe1;
+  --fr-ink: #1f2421;
+  --fr-ink-secondary: #3f4541;
+  --fr-muted: #6c6a63;
+  --fr-border: #e5dfd3;
+  --fr-border-strong: #d3cbbd;
+  --fr-accent: #c26d4a;
+  --fr-accent-hover: #a85a3a;
+  --fr-accent-ink: #faf7f2;
+  --fr-accent-soft: rgba(194, 109, 74, 0.13);
+  --fr-active-group: rgba(194, 109, 74, 0.14);
+  --fr-underline-base: rgba(194, 109, 74, 0.30);
+  --fr-underline-active: #c26d4a;
+  --fr-pause: #8a8376;
+  --fr-stress: #9d4f30;
+  --fr-linking: #2d6a62;
+
+  /* Role-tinted underlines and soft pastel highlights (light) */
+  --fr-role-subject-u: #c26d4a;
+  --fr-role-verb-u: #2d6a62;
+  --fr-role-object-u: #6b4e2e;
+  --fr-role-modifier-u: #66635c;
+  --fr-role-connector-u: #80485e;
+  --fr-role-clause-u: #4a6073;
+
+  --fr-role-subject-bg: rgba(194, 109, 74, 0.095);
+  --fr-role-verb-bg: rgba(45, 106, 98, 0.08);
+  --fr-role-object-bg: rgba(146, 104, 52, 0.09);
+  --fr-role-modifier-bg: rgba(110, 106, 96, 0.08);
+  --fr-role-connector-bg: rgba(128, 72, 94, 0.08);
+  --fr-role-clause-bg: rgba(74, 96, 115, 0.075);
+
+  color-scheme: light;
+}
+
+.sepia {
+  --fr-canvas: #f2ebe0;
+  --fr-surface: #faf5ec;
+  --fr-surface-alt: #e9e0d1;
+  --fr-ink: #2c2219;
+  --fr-ink-secondary: #4a3c2f;
+  --fr-muted: #6e5d4d;
+  --fr-border: #d9cebc;
+  --fr-border-strong: #c2b39c;
+  --fr-accent: #23496b;
+  --fr-accent-hover: #1a3854;
+  --fr-accent-ink: #faf5ec;
+  --fr-accent-soft: rgba(35, 73, 107, 0.1);
+  --fr-active-group: rgba(35, 73, 107, 0.14);
+  --fr-underline-base: rgba(92, 66, 40, 0.38);
+  --fr-underline-active: #23496b;
+  --fr-pause: #7d6752;
+  --fr-stress: #1d3f5e;
+  --fr-linking: #2d5f4e;
+
+  --fr-role-subject-u: #23496b;
+  --fr-role-verb-u: #2d5f4e;
+  --fr-role-object-u: #7d4c24;
+  --fr-role-modifier-u: #5c5346;
+  --fr-role-connector-u: #6d3a4b;
+  --fr-role-clause-u: #3e556b;
+
+  --fr-role-subject-bg: rgba(35, 73, 107, 0.09);
+  --fr-role-verb-bg: rgba(45, 95, 78, 0.09);
+  --fr-role-object-bg: rgba(125, 76, 36, 0.1);
+  --fr-role-modifier-bg: rgba(92, 83, 70, 0.085);
+  --fr-role-connector-bg: rgba(109, 58, 75, 0.085);
+  --fr-role-clause-bg: rgba(62, 85, 107, 0.08);
+
+  color-scheme: light;
+}
+
+.dark {
+  --fr-canvas: #0f1216;
+  --fr-surface: #151921;
+  --fr-surface-alt: #1c222c;
+  --fr-ink: #eceae4;
+  --fr-ink-secondary: #cbc6bc;
+  --fr-muted: #8b93a3;
+  --fr-border: #252c38;
+  --fr-border-strong: #353f4f;
+  --fr-accent: #d98562;
+  --fr-accent-hover: #e59978;
+  --fr-accent-ink: #16110e;
+  --fr-accent-soft: rgba(217, 133, 98, 0.16);
+  --fr-active-group: rgba(217, 133, 98, 0.17);
+  --fr-underline-base: rgba(217, 133, 98, 0.30);
+  --fr-underline-active: #e29472;
+  --fr-pause: #7d8696;
+  --fr-stress: #efae91;
+  --fr-linking: #66b8ad;
+
+  --fr-role-subject-u: #d98562;
+  --fr-role-verb-u: #66b8ad;
+  --fr-role-object-u: #c9a16b;
+  --fr-role-modifier-u: #9aa3b2;
+  --fr-role-connector-u: #c88ba0;
+  --fr-role-clause-u: #89a8c9;
+
+  --fr-role-subject-bg: rgba(217, 133, 98, 0.12);
+  --fr-role-verb-bg: rgba(102, 184, 173, 0.10);
+  --fr-role-object-bg: rgba(201, 143, 107, 0.11);
+  --fr-role-modifier-bg: rgba(154, 163, 178, 0.10);
+  --fr-role-connector-bg: rgba(200, 139, 160, 0.10);
+  --fr-role-clause-bg: rgba(137, 168, 201, 0.09);
+
+  color-scheme: dark;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--fr-canvas);
+    color: var(--fr-ink);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    transition: background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dark body {
+    letter-spacing: 0.008em;
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--fr-accent);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: "Fraunces", Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.font-reading-serif {
+  font-family: "Newsreader", "Literata", Georgia, serif;
+  font-optical-sizing: auto;
+}
+
+.font-reading-sans {
+  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+.font-reading-dyslexia {
+  font-family: "Lexend", "Plus Jakarta Sans", system-ui, sans-serif;
+  letter-spacing: 0.02em;
+  word-spacing: 0.08em;
+}
+
+.font-mono-num {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Thought group visual styles */
+.tg-unit {
+  position: relative;
+  border-radius: 4px;
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 180ms cubic-bezier(0.16, 1, 0.3, 1),
+    color 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.tg-underline-solid {
+  text-decoration: underline;
+  text-decoration-style: solid;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+
+.tg-underline-dashed {
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 6px;
+}
+
+.tg-underline-wavy {
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-decoration-thickness: 1.25px;
+  text-underline-offset: 6px;
+}
+
+.tg-dimmed {
+  opacity: 0.32;
+}
+
+.tg-dimmed:hover {
+  opacity: 0.85;
+}
+
+/* Safe-area utility for mobile bottom bar */
+.pb-safe {
+  padding-bottom: max(0.375rem, env(safe-area-inset-bottom));
+}
+
+/* Range input styled calmly */
+input[type="range"].fr-range {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 9999px;
+  background: var(--fr-border-strong);
+  cursor: pointer;
+}
+
+input[type="range"].fr-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--fr-accent);
+  border: 2px solid var(--fr-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+  transition: transform 140ms ease;
+}
+
+input[type="range"].fr-range::-webkit-slider-thumb:hover {
+  transform: scale(1.12);
+}
+
+input[type="range"].fr-range::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 9999px;
+  background: var(--fr-accent);
+  border: 2px solid var(--fr-surface);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+}
+
+/* Subtle top/bottom fade masks for Scroll reading viewport */
+.fr-fade-top {
+  background: linear-gradient(
+    to bottom,
+    var(--fr-canvas) 0%,
+    color-mix(in srgb, var(--fr-canvas) 72%, transparent) 48%,
+    transparent 100%
+  );
+}
+
+.fr-fade-bottom {
+  background: linear-gradient(
+    to top,
+    var(--fr-canvas) 0%,
+    color-mix(in srgb, var(--fr-canvas) 72%, transparent) 48%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

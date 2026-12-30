@@ -1,0 +1,6 @@
+{
+  "name": "FlowRdr",
+  "description": "A distraction-free, local-first reading fluency studio with native prosody chunking, underline modes, shadowing practice, offline public-domain library, and personal word vault.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
