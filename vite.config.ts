@@ -113,6 +113,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      allowedHosts: ['.vercel.app', '.v0.build', 'localhost'],
       hmr: process.env.DISABLE_HMR !== 'true',
       watch: process.env.DISABLE_HMR === 'true' ? null : {},
     },
