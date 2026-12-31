@@ -188,4 +188,4 @@ export interface ReadingHistoryItem {
   percentComplete: number;
 }
 
-export type AppTab = 'reader' | 'library' | 'vault' | 'analytics' | 'import';
+export type AppTab = 'reader' | 'library' | 'vault' | 'drills' | 'analytics' | 'import';

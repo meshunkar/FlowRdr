@@ -12,6 +12,7 @@ import { LibraryView } from './components/LibraryView';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { ReaderView } from './components/ReaderView';
 import { SaveWordModal } from './components/SaveWordModal';
+import { TongueTwistersPractice } from './components/TongueTwistersPractice';
 import { WordVaultView } from './components/WordVaultView';
 import { WorldVaultDrawer, type WorldVaultPrefill } from './components/WorldVaultDrawer';
 import { buildBasicChunks, deriveSimpleView } from './lib/localChunker';
@@ -689,6 +690,10 @@ export default function App() {
               }
             />
           </div>
+        )}
+
+        {activeTab === 'drills' && (
+          <TongueTwistersPractice preferredVoiceURI={settings.preferredVoiceURI} />
         )}
 
         {activeTab === 'analytics' && (

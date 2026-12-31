@@ -4,6 +4,7 @@ import {
   BookOpen,
   Library,
   Loader2,
+  Mic,
   Settings,
   Upload,
   Waves,
@@ -23,6 +24,7 @@ const NAV_ITEMS: Array<{ id: AppTab; label: string; shortLabel: string; icon: ty
   { id: 'reader', label: 'Reader', shortLabel: 'Reader', icon: BookOpen },
   { id: 'library', label: 'Library', shortLabel: 'Library', icon: Library },
   { id: 'vault', label: 'World Vault', shortLabel: 'Vault', icon: Bookmark },
+  { id: 'drills', label: 'Tongue Twisters', shortLabel: 'Twisters', icon: Mic },
   { id: 'analytics', label: 'Analytics', shortLabel: 'Stats', icon: BarChart3 },
 ];
 
@@ -64,8 +66,8 @@ export function Header({
             >
               <Waves className="h-[18px] w-[18px]" strokeWidth={2.2} />
             </span>
-            <span className="font-display text-lg font-semibold tracking-tight sm:text-xl">
-              Flow<span style={{ color: 'var(--fr-accent)' }}>Rdr</span>
+            <span className="font-display text-lg font-semibold tracking-tight text-[#1F2421] sm:text-xl">
+              FlowRdr
             </span>
           </button>
 
@@ -172,7 +174,7 @@ export function Header({
       {/* Mobile Bottom Tab Bar */}
       <nav
         aria-label="Mobile navigation"
-        className="fixed right-0 bottom-0 left-0 z-40 grid grid-cols-4 border-t backdrop-blur-md pb-safe md:hidden"
+        className="fixed right-0 bottom-0 left-0 z-40 grid grid-cols-5 border-t backdrop-blur-md pb-safe md:hidden"
         style={{
           backgroundColor: 'color-mix(in srgb, var(--fr-surface) 95%, transparent)',
           borderColor: 'var(--fr-border)',
